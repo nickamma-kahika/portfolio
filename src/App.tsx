@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { credit, files, mentions, person, type FileId } from './content';
+import { files, mentions, person, type FileId } from './content';
 import { Code } from './Code';
 import { base, site } from './disk';
 import { Palette, type Choice } from './Palette';
@@ -214,14 +214,10 @@ export function App({ start }: { start?: string }) {
               </Suspense>
             )}
           </div>
-          <p className="credit-end">{credit.text} <a href={credit.href} target="_blank" rel="noreferrer">{credit.name}</a></p>
         </main>
         <Terminal open={terminal} setOpen={setTerminal} setTheme={setTheme} store={store} openFile={openFile} onUse={loadEditor} handle={shell} />
       </div>
 
-      <footer className="status">
-        {credit.text} <a href={credit.href} target="_blank" rel="noreferrer">{credit.name}</a>
-      </footer>
       {search && <Palette choices={choices()} close={() => setSearch(false)} />}
     </div>
   );

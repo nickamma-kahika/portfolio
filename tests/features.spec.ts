@@ -45,18 +45,20 @@ test('addresses: old links, unknown pages, files, and Back keeps your place', as
 
 test('a maker cannot approve their own change', async ({ page }) => {
   await page.goto('/backoffice');
+  await page.getByRole('button', { name: 'Try to approve it' }).click();
+  await expect(page.getByRole('dialog', { name: 'Try to approve your own change' })).toBeVisible();
   const rate = page.getByTestId('live-rate');
   await page.getByLabel('New rate').fill('9');
   await page.getByRole('button', { name: 'Ask for approval' }).click();
   await expect(page.locator('#approval-status')).toHaveText('Enter a rate from 0 to 5.');
   await page.getByLabel('New rate').fill('1.5');
   await page.getByRole('button', { name: 'Ask for approval' }).click();
-  await page.getByRole('button', { name: 'Approve' }).click();
+  await page.getByRole('button', { name: 'Approve', exact: true }).click();
   await expect(page.locator('#approval-status')).toContainText('cannot approve it');
   await expect(rate).toHaveText('1.80%');
   await clean(page);
   await page.getByRole('button', { name: 'Checker', exact: true }).click();
-  await page.getByRole('button', { name: 'Approve' }).click();
+  await page.getByRole('button', { name: 'Approve', exact: true }).click();
   await expect(rate).toHaveText('1.50%');
   await expect(page.locator('.audit li').first()).toHaveText('Checker approved 1.50%');
   await page.getByRole('button', { name: 'Maker', exact: true }).click();

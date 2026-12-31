@@ -1,4 +1,4 @@
-import { useState, type FC } from 'react';
+import { useEffect, useRef, useState, type FC, type ReactNode } from 'react';
 import { backoffice, education, experience, files, person, routing, skills, type FileId, type Figure } from './content';
 import { Approval } from './Approval';
 import { pageHref } from './routes';
@@ -46,15 +46,73 @@ function Home() {
   );
 }
 
-function Routing() {
+/** The band that opens a page's demo, and the window the demo runs in. */
+function Demo({ ask, about, action, title, children }: { ask: string; about: string; action: string; title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <section className="field cta">
+        <div>
+          <h2>{ask}</h2>
+          <p>{about}</p>
+        </div>
+        <button type="button" className="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>{action}</button>
+      </section>
+      {open && <Modal title={title} close={() => setOpen(false)}>{children}</Modal>}
+    </>
+  );
+}
+function Modal({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
+  const box = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (!box.current?.open) box.current?.showModal();
+  }, []);
+  return (
+    <dialog ref={box} className="modal" aria-labelledby="demo" onClose={close} onClick={(e) => e.target === box.current && box.current.close()}>
+      <div className="field demo">
+        <div className="modal-head">
+          <h2 id="demo">{title}</h2>
+          <button type="button" className="button" onClick={() => box.current?.close()}>Close</button>
+        </div>
+        {children}
+      </div>
+    </dialog>
+  );
+}
+
+/** Runs only while its window is open. */
+function BankDemo() {
   const live = useSim();
   return (
     <>
-      <div className="body">
+      <div className="demo-head">
+        <p>Watch the router notice, move payments away, and come back when the bank recovers.</p>
+        <Controls live={live} />
+      </div>
+      <Flow live={live} />
+      <div className="demo-foot">
+        <Scores sim={live.sim} />
+        <Chart sim={live.sim} />
+      </div>
+      <Beliefs sim={live.sim} />
+      <Note />
+    </>
+  );
+}
+
+function Routing() {
+  return (
+    <>
+      <div className="body opening">
         <header>
           <h1>{routing.title}</h1>
           <p className="lead">{routing.lead}</p>
         </header>
+      </div>
+      <Demo ask="What happens when a bank fails?" about="Switch one off in a live simulation and watch the payments move." action="Take a bank down" title="Take a bank down">
+        <BankDemo />
+      </Demo>
+      <div className="body">
         <Figures items={routing.figures} />
         <section>
           <h2>How each payment teaches the next one</h2>
@@ -65,22 +123,6 @@ function Routing() {
           </ol>
         </section>
       </div>
-      <section className="field demo" aria-labelledby="demo">
-        <div className="demo-head">
-          <div>
-            <h2 id="demo">Take a bank down</h2>
-            <p>Watch the router notice, move payments away, and come back when the bank recovers.</p>
-          </div>
-          <Controls live={live} />
-        </div>
-        <Flow live={live} />
-        <div className="demo-foot">
-          <Scores sim={live.sim} />
-          <Chart sim={live.sim} />
-        </div>
-        <Beliefs sim={live.sim} />
-        <Note />
-      </section>
       <div className="body"><Stack items={routing.stack} /><Next after="routing" /></div>
     </>
   );
@@ -89,19 +131,24 @@ function Routing() {
 function Backoffice() {
   return (
     <>
-      <div className="body">
+      <div className="body opening">
         <header>
           <h1>{backoffice.title}</h1>
           <p className="lead">{backoffice.lead}</p>
         </header>
+      </div>
+      <Demo ask="Can you approve your own change?" about="Change a merchant’s rate and see who has to say yes." action="Try to approve it" title="Try to approve your own change">
+        <Approval />
+      </Demo>
+      <div className="body">
         <dl className="rows">
           {backoffice.parts.map((p) => (
             <div key={p.title}><dt>{p.title}</dt><dd>{p.body}</dd></div>
           ))}
         </dl>
+        <Stack items={backoffice.stack} />
+        <Next after="backoffice" />
       </div>
-      <Approval />
-      <div className="body"><Stack items={backoffice.stack} /><Next after="backoffice" /></div>
     </>
   );
 }

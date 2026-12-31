@@ -96,8 +96,6 @@ export const skills = [
   { group: 'Frontend and testing', items: ['React', 'Unit testing', 'API testing', 'UI testing'] },
 ];
 
-export const credit = { text: 'Portfolio-as-an-editor idea inspired by', name: 'aahanabobade.com', href: 'https://www.aahanabobade.com/' };
-
 /** Where the terminal's publish command saves files. Must be the repo the site is built from. */
 export const repo = { name: 'nickamma-kahika/portfolio', branch: 'main' };
 

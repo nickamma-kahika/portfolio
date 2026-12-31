@@ -94,9 +94,29 @@ test('the first screen says who, where and what, and each project has one home',
   await expect(page.locator('main .figures')).toContainText('400 TPS');
 });
 
-test('taking a bank down starts the simulator and moves payments', async ({ page }) => {
+test('each project page offers its demo on the first screen', async ({ page, isMobile }) => {
+  await page.setViewportSize(isMobile ? { width: 360, height: 640 } : { width: 1280, height: 720 });
+  for (const [path, action] of [['/routing', 'Take a bank down'], ['/backoffice', 'Try to approve it']]) {
+    await page.goto(path);
+    const box = (await page.getByRole('button', { name: action }).boundingBox())!;
+    expect(box.y + box.height, path).toBeLessThanOrEqual((await page.locator('.terminal').boundingBox())!.y);
+  }
+});
+
+test('taking a bank down starts the simulator and moves payments', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); // starts paused
   await page.goto('/routing');
+  await expect(page.locator('.flow')).toHaveCount(0);
+  const opener = page.getByRole('button', { name: 'Take a bank down' });
+  await opener.click();
+  const modal = page.getByRole('dialog', { name: 'Take a bank down' });
+  await expect(modal).toBeVisible();
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
+  }
+  expect(await modal.evaluate((m) => m.scrollWidth - m.clientWidth)).toBeLessThanOrEqual(0);
   await page.getByRole('button', { name: 'Take down bank B' }).click();
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
   const share = page.locator('.flow li').nth(1).locator('b');
@@ -104,6 +124,18 @@ test('taking a bank down starts the simulator and moves payments', async ({ page
   await page.getByRole('button', { name: 'Restore bank B' }).click();
   await page.getByRole('button', { name: 'Reset' }).click();
   await expect(page.getByRole('button', { name: 'Send payments' })).toBeVisible();
+  // Escape, the Close button and a click outside all close it, and focus goes back.
+  await page.keyboard.press('Escape');
+  await expect(modal).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  await opener.click();
+  await modal.evaluate((m) => m.scrollTo(0, 9999));
+  await modal.getByRole('button', { name: 'Close' }).click();
+  await expect(modal).toHaveCount(0);
+  if (isMobile) return; // it fills the screen there
+  await opener.click();
+  await page.mouse.click(5, 5);
+  await expect(modal).toHaveCount(0);
 });
 
 test('theme is remembered, links work, the resume downloads and Back works', async ({ page, request }) => {

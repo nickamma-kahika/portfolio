@@ -35,12 +35,9 @@ export function Approval() {
   }
 
   return (
-    <section className="field demo" aria-labelledby="approval">
+    <>
       <div className="demo-head">
-        <div>
-          <h2 id="approval">Try to approve your own change</h2>
-          <p>Ask for a new rate as the maker. It goes live only when somebody else, the checker, agrees.</p>
-        </div>
+        <p>Ask for a new rate as the maker. It goes live only when somebody else, the checker, agrees.</p>
         <div className="who" role="group" aria-label="You are the">
           {(['Maker', 'Checker'] as const).map((w) => (
             <button key={w} type="button" aria-pressed={who === w} onClick={() => { setWho(w); setMessage(''); }}>{w}</button>
@@ -85,6 +82,6 @@ export function Approval() {
         </div>
       </div>
       <p className="note">A made-up merchant, to show the idea. Not Easebuzz’s system or prices.</p>
-    </section>
+    </>
   );
 }

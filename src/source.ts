@@ -17,7 +17,7 @@ ${files.filter((f) => f.about).map((f) => `- ${f.folder ? `${f.folder}/` : ''}${
 `,
   routing: `"""Discounted Thompson Sampling for choosing a sponsor bank.
 
-An illustration of the technique behind the demo on this page.
+An illustration of the technique behind the bank demo.
 This is not Easebuzz's production code.
 """
 import random
