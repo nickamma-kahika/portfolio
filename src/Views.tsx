@@ -1,6 +1,7 @@
 import { useState, type FC } from 'react';
-import { backoffice, education, experience, person, routing, skills, type FileId, type Figure } from './content';
+import { backoffice, education, experience, files, person, routing, skills, type FileId, type Figure } from './content';
 import { Approval } from './Approval';
+import { pageHref } from './routes';
 import { Beliefs, Chart, Controls, Flow, Note, Scores, useSim } from './Simulator';
 
 const Figures = ({ items }: { items: Figure[] }) => (
@@ -16,6 +17,11 @@ const Stack = ({ items }: { items: string[] }) => (
     <p className="big">{items.join(', ')}</p>
   </section>
 );
+/** Every page but the last ends by pointing at the next one. */
+const Next = ({ after }: { after: FileId }) => {
+  const next = files[files.findIndex((f) => f.id === after) + 1];
+  return <p className="next">Next: <a href={pageHref(next.id)}>{next.label}</a></p>;
+};
 
 function Home() {
   return (
@@ -27,14 +33,12 @@ function Home() {
           <p className="actions"><a className="button" href={`mailto:${person.email}`}>Email me</a></p>
         </div>
       </section>
-      <div className="body">
-        <nav aria-label="More of my work">
+      <div className="body contents">
+        <nav aria-label="Pages">
           <ul className="links">
-            <li><a href="/routing"><span>Bank routing</span><small>Choosing a sponsor bank for each UPI payment</small></a></li>
-            <li><a href="/backoffice"><span>Back office</span><small>Merchant pricing, profiles and approvals</small></a></li>
-            <li><a href="/experience"><span>Experience</span><small>Easebuzz since June 2025, Cognizant from 2021 to 2023</small></a></li>
-            <li><a href="/skills"><span>Skills</span><small>Django, PostgreSQL, Redis, Kafka and AWS</small></a></li>
-            <li><a href="/contact"><span>Contact</span><small>Email, LinkedIn, GitHub and resume</small></a></li>
+            {files.filter((f) => f.about).map((f) => (
+              <li key={f.id}><a href={pageHref(f.id)}><span>{f.label}</span><small>{f.about}</small></a></li>
+            ))}
           </ul>
         </nav>
       </div>
@@ -77,7 +81,7 @@ function Routing() {
         <Beliefs sim={live.sim} />
         <Note />
       </section>
-      <div className="body"><Stack items={routing.stack} /></div>
+      <div className="body"><Stack items={routing.stack} /><Next after="routing" /></div>
     </>
   );
 }
@@ -97,7 +101,7 @@ function Backoffice() {
         </dl>
       </div>
       <Approval />
-      <div className="body"><Stack items={backoffice.stack} /></div>
+      <div className="body"><Stack items={backoffice.stack} /><Next after="backoffice" /></div>
     </>
   );
 }
@@ -123,6 +127,7 @@ function Experience() {
         </div>
         <p>{education.degree}, {education.school}</p>
       </section>
+      <Next after="experience" />
     </div>
   );
 }
@@ -136,6 +141,7 @@ function Skills() {
           <div key={s.group}><dt>{s.group}</dt><dd>{s.items.join(', ')}</dd></div>
         ))}
       </dl>
+      <Next after="skills" />
     </div>
   );
 }
@@ -158,7 +164,7 @@ function Contact() {
         </p>
       </section>
       <div className="body">
-      <dl className="rows">
+      <dl className="rows reach-rows">
         <div><dt>LinkedIn</dt><dd><a href={person.linkedin} target="_blank" rel="noreferrer">linkedin.com/in/vardhanlakshay</a></dd></div>
         <div><dt>GitHub</dt><dd><a href={person.github} target="_blank" rel="noreferrer">github.com/nickamma-kahika</a></dd></div>
         <div><dt>Resume</dt><dd><a href={person.resume} download>Download the PDF</a></dd></div>

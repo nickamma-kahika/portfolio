@@ -792,6 +792,9 @@ export const commands: Record<string, Command> = {
   whoami: { use: 'whoami', about: 'print the user name', run: (c) => c.out('lakshay\n') },
   uname: { use: 'uname', about: 'print the system', run: (c) => c.out('Portfolio, in your browser\n') },
   about: { use: 'about', about: 'who Lakshay is', run: (c) => c.out(`${person.name}. ${person.role} at ${person.employer}, ${person.location}.\n${person.intro}\n`) },
+  projects: { use: 'projects', about: 'what they have built', run: (c) => c.out(unlines(pages.filter((p) => p.folder === 'projects').map((p) => `${p.label}: ${p.about}. Try: open ${p.name}`))) },
+  contact: { use: 'contact', about: 'email, LinkedIn and GitHub', run: (c) => c.out(`${person.email}\n${person.linkedin}\n${person.github}\n`) },
+  resume: { use: 'resume', about: 'open the PDF', run: (c) => c.h.openUrl(person.resume) },
   skills: { use: 'skills', about: 'the short list', run: (c) => c.out(unlines(skills.map((s) => `${s.group}: ${s.items.join(', ')}`))) },
   route: {
     use: 'route [payments]', about: 'route simulated payments, from 200 to 20000',
@@ -827,14 +830,25 @@ export const commands: Record<string, Command> = {
   false: { use: 'false', about: 'fail', run: () => 1 },
   clear: { use: 'clear', about: 'empty the terminal (Ctrl+L)', run: (c) => c.h.clear() },
   help: {
-    use: 'help', about: 'this list',
+    use: 'help [all]', about: 'the main commands, or all of them',
     run: (c) => {
-      const w = Math.max(...Object.keys(commands).map((k) => k.length)) + 2;
-      c.out(unlines(Object.entries(commands).filter(([k]) => !QUIET.includes(k)).map(([k, v]) => k.padEnd(w) + v.about)));
-      c.out('\nTab completes names, the up arrow recalls commands and Ctrl+C stops a program.\nPipes, redirects, $(...), if, for, while, case and functions work as in zsh.\nman and a name explains one command, for example: man sed\n');
+      const show = (title: string, names: string[]) => c.out(`${title}\n${unlines(names.map((k) => `  ${k.padEnd(11)}${commands[k].about}`))}`);
+      for (const [title, names] of Object.entries(MAIN)) show(title, names);
+      if (c.args[0] !== 'all') return c.out('help all lists every command. man and a name explains one: man sed\n');
+      const main = Object.values(MAIN).flat();
+      show('More', Object.keys(commands).filter((k) => ![...main, ...OWNER, ...QUIET].includes(k)));
+      show('Site owner', OWNER);
+      c.out('\nTab completes names, the up arrow recalls commands and Ctrl+C stops a program.\nPipes, redirects, $(...), if, for, while, case and functions work as in zsh.\n');
     },
   },
 };
+/** What a first visitor needs. */
+const MAIN: Record<string, string[]> = {
+  'About Lakshay': ['about', 'projects', 'skills', 'contact', 'resume'],
+  'Try some code': ['nano', 'python3', 'node', 'route'],
+  Files: ['ls', 'cat', 'open'],
+};
+const OWNER = ['publish', 'unpublish', 'logout'];
 /** Left out of help, which is long enough. */
 const QUIET = ['true', 'false', 'return', 'break', 'continue', 'command', 'eval', 'shift', 'set', 'unset', 'unalias', 'local', 'chmod'];
 const aliases: Record<string, string> = {

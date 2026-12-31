@@ -163,6 +163,11 @@ test('printf, sed, tr, cut, diff, grep, xargs, seq and alias', async () => {
   expect(await sh("echo a b | xargs -n 1 echo got; alias hi='echo hello'")).toBe('got a\ngot b\n');
   expect(await sh('hi you; ll > /dev/null; echo $?; which hi')).toBe('hello you\n0\nhi: aliased to echo hello\n');
   expect(await sh('ls --help')).toContain('usage: ls');
+  const short = await sh('help');
+  expect(short.split('\n').length).toBeLessThan(20);
+  expect(short).not.toContain('publish');
+  expect(await sh('help all')).toMatch(/xargs[\s\S]*publish/);
+  expect(await sh('contact; projects')).toContain('open routing.py');
 });
 
 test('waits for the rest of a command, and asks questions', async () => {

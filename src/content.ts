@@ -15,20 +15,20 @@ export const person = {
 };
 
 export type FileId = 'home' | 'routing' | 'backoffice' | 'experience' | 'skills' | 'contact';
-export const files: { id: FileId; name: string; folder?: string; label: string }[] = [
+export const files: { id: FileId; name: string; folder?: string; label: string; /** For the narrow strip on a phone. */ short?: string; /** The line under it on the home page. */ about?: string }[] = [
   { id: 'home', name: 'README.md', label: 'Home' },
-  { id: 'routing', name: 'routing.py', folder: 'projects', label: 'Bank routing' },
-  { id: 'backoffice', name: 'backoffice.py', folder: 'projects', label: 'Back office' },
-  { id: 'experience', name: 'experience.log', label: 'Experience' },
-  { id: 'skills', name: 'skills.toml', label: 'Skills' },
-  { id: 'contact', name: 'contact.sh', label: 'Contact' },
+  { id: 'routing', name: 'routing.py', folder: 'projects', label: 'Bank routing', short: 'Routing', about: 'Choosing a sponsor bank for each UPI payment' },
+  { id: 'backoffice', name: 'backoffice.py', folder: 'projects', label: 'Back office', about: 'Merchant pricing, profiles and approvals' },
+  { id: 'experience', name: 'experience.log', label: 'Experience', about: 'Easebuzz since June 2025, Cognizant from 2021 to 2023' },
+  { id: 'skills', name: 'skills.toml', label: 'Skills', about: 'Django, PostgreSQL, Redis, Kafka and AWS' },
+  { id: 'contact', name: 'contact.sh', label: 'Contact', about: 'Email, LinkedIn, GitHub and resume' },
 ];
 
 export type Figure = { value: string; label: string };
 
 export const routing = {
   title: 'UPI acquirer bank routing',
-  lead: 'A payment routing ecosystem that chooses a sponsor bank for each transaction, across UPI and UPI Autopay.',
+  lead: 'I developed a payment routing ecosystem that chooses a sponsor bank for each transaction, across UPI and UPI Autopay.',
   figures: [
     { value: '3–5 million', label: 'transactions a day' },
     { value: '400 TPS', label: 'peak throughput' },
@@ -46,7 +46,7 @@ export const routing = {
 
 export const backoffice = {
   title: 'Back office for merchant management',
-  lead: 'An internal platform for managing merchants, their pricing and their payment settings.',
+  lead: 'I developed and maintained the Django REST APIs of an internal platform for managing merchants, their pricing and their payment settings.',
   parts: [
     { title: 'Pricing', body: 'Merchant Discount Rate (MDR) and subvention settings, so each merchant can have its own pricing and payment requirements.' },
     { title: 'Merchant profiles', body: 'Updates to merchant details and payment-related configuration through Django REST APIs.' },
@@ -100,3 +100,13 @@ export const credit = { text: 'Portfolio-as-an-editor idea inspired by', name: '
 
 /** Where the terminal's publish command saves files. Must be the repo the site is built from. */
 export const repo = { name: 'nickamma-kahika/portfolio', branch: 'main' };
+
+/** Words that search also finds a page by. */
+export const mentions: Record<FileId, string> = {
+  home: person.intro,
+  routing: JSON.stringify([routing, 'project']),
+  backoffice: JSON.stringify([backoffice, 'project maker checker']),
+  experience: JSON.stringify([experience, education, 'education job work history degree']),
+  skills: JSON.stringify([skills, 'stack technologies tools']),
+  contact: 'contact hire phone message location Pune India',
+};

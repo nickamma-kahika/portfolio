@@ -209,7 +209,8 @@ test('an endless loop leaves the page usable and stops with Ctrl+C; shell script
   await run(page, `printf 'read -p "Name? " n\necho "hi $n"\n' > hi.sh; open hi.sh`);
   await page.getByRole('button', { name: 'Run', exact: true }).click();
   await expect(page.locator('form .prompt')).toHaveText('Name?');
-  await cmd(page).fill('Asha');
-  await cmd(page).press('Enter');
+  await expect(cmd(page)).toBeFocused(); // the Run button had it
+  await page.keyboard.type('Asha');
+  await page.keyboard.press('Enter');
   await expect(log(page).locator('.out').last()).toHaveText('hi Asha');
 });

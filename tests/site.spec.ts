@@ -46,6 +46,35 @@ test('router learns the best bank and leaves it when it goes down', () => {
   expect(behind).toBeLessThanOrEqual(1);
 });
 
+test('no page is taller than the window, so scrolling never pushes the site away', async ({ page }) => {
+  for (const id of pages) {
+    await page.goto(id === 'home' ? '/' : `/${id}`);
+    await expect(page.locator('h1')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), id).toBeLessThanOrEqual(0);
+  }
+});
+
+test('on a narrow phone all pages show in the strip; on a short screen the bars scroll away', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/');
+  for (const a of await page.locator('.tree a').all()) {
+    const box = (await a.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.goto('/experience');
+  await page.evaluate(() => scrollTo(0, 400));
+  expect((await page.locator('.bar').boundingBox())!.y).toBeLessThan(-48);
+  await expect(page.locator('.terminal-bar')).toBeInViewport();
+  await page.locator('.next a').click();
+  await expect(page.locator('h1')).toHaveText('Skills');
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await page.goBack();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
+});
+
 test('the first screen says who, where and what, and each project has one home', async ({ page }) => {
   await page.goto('/');
   const bottom = (await page.locator('.terminal').boundingBox())!.y;

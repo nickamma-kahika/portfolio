@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-export type Choice = { label: string; hint: string; go: () => void };
+export type Choice = { label: string; hint: string; /** Also found by these, though they are not shown. */ words?: string; go: () => void };
 
 /** Go anywhere: pages, files and a few actions. */
 export function Palette({ choices, close }: { choices: Choice[]; close: () => void }) {
@@ -8,7 +8,12 @@ export function Palette({ choices, close }: { choices: Choice[]; close: () => vo
   const [text, setText] = useState('');
   const [at, setAt] = useState(0);
   const want = text.toLowerCase().split(/\s+/).filter(Boolean);
-  const hits = choices.filter((c) => want.every((w) => `${c.label} ${c.hint}`.toLowerCase().includes(w)));
+  const named = choices.filter((c) => want.every((w) => `${c.label} ${c.hint}`.toLowerCase().includes(w)));
+  // After the names, pages that talk about it: django, cognizant.
+  const starts = (t: string, w: string) => t.toLowerCase().split(/[^a-z0-9.+#]+/).some((x) => x.startsWith(w));
+  const about = choices.filter((c) => !named.includes(c) && c.words && want.every((w) => starts(c.words!, w)));
+  const found = [...named, ...about.map((c) => (c.label === 'Download resume' ? c : { ...c, hint: `mentions ${text.trim()}` }))];
+  const hits = found.length ? found : choices.filter((c) => ['Skills', 'Download resume'].includes(c.label));
 
   useEffect(() => {
     const d = box.current;
@@ -42,6 +47,7 @@ export function Palette({ choices, close }: { choices: Choice[]; close: () => vo
           }
         }}
       />
+      <p role="status">{!found.length && <>Nothing matches “{text}”. These may help:</>}</p>
       <ul id="go-list" role="listbox" aria-label="Results">
         {hits.map((c, i) => (
           <li key={c.label + c.hint} id={`go-${i}`} role="option" aria-selected={i === at} onPointerMove={() => setAt(i)} onClick={() => pick(c)}>
@@ -49,7 +55,6 @@ export function Palette({ choices, close }: { choices: Choice[]; close: () => vo
           </li>
         ))}
       </ul>
-      {!hits.length && <p>Nothing matches “{text}”.</p>}
     </dialog>
   );
 }

@@ -52,13 +52,13 @@ export function Terminal({ open, setOpen, setTheme, store, openFile, onUse, hand
     log.current?.scrollTo(0, log.current.scrollHeight);
   }, [lines, open, busy, question, value]);
 
-  // Hiding a token swaps the box for a password one. Keep the cursor in it.
-  const secret = question?.secret ?? false;
-  const swapped = useRef(false);
+  // A question needs an answer typed here, even when the Run button started the
+  // program. After a hidden token the box is a new one, so it needs the cursor again.
+  const secret = useRef(false);
   useEffect(() => {
-    if (secret || swapped.current) input.current?.focus({ preventScroll: true });
-    swapped.current = secret;
-  }, [secret]);
+    if (question || secret.current) input.current?.focus({ preventScroll: true });
+    secret.current = question?.secret ?? false;
+  }, [question]);
 
   const add = (l: Line) =>
     setLines((all) => {

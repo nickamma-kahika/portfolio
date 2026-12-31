@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { credit, files, person } from './content';
+import { credit, files, mentions, person, type FileId } from './content';
 import { Code } from './Code';
 import { base, site } from './disk';
 import { Palette, type Choice } from './Palette';
@@ -13,7 +13,7 @@ import { views } from './Views';
 const loadEditor = () => import('./Editor');
 const Editor = lazy(loadEditor);
 
-type Row = { path: string; dir: boolean; depth: number; href?: string; label: string };
+type Row = { path: string; dir: boolean; depth: number; href?: string; label: string; short: string; id?: FileId };
 /** The pages in their set order, with the visitor's folders and files after them. */
 function rows(disk: FileStore['disk']): Row[] {
   const out: Row[] = [];
@@ -27,7 +27,7 @@ function rows(disk: FileStore['disk']): Row[] {
     };
     for (const e of entries.sort((a, b) => rank(a) - rank(b))) {
       const id = site.get(e.path);
-      out.push({ ...e, depth, href: e.dir ? undefined : id ? pageHref(id) : fileHref(e.path), label: files.find((f) => f.id === id)?.label ?? e.name });
+      out.push({ ...e, depth, href: e.dir ? undefined : id ? pageHref(id) : fileHref(e.path), id, label: files.find((f) => f.id === id)?.label ?? e.name, short: files.find((f) => f.id === id)?.short ?? '' });
       if (e.dir) walk(e.path, depth + 1);
     }
   };
@@ -70,8 +70,10 @@ export function App({ start }: { start?: string }) {
   const command = runner(path);
   const at = page ? pageHref(page.id) : route.kind === 'file' ? fileHref(route.path) : '';
 
+  /** On a very short screen the whole page scrolls, so the bars can move away. */
+  const scroller = () => (main.current && getComputedStyle(main.current).overflowY === 'visible' ? document.scrollingElement : main.current);
   const show = (pathname: string, edit = false, scroll = 0) => {
-    scrolls.current.set(here.current, main.current?.scrollTop ?? 0);
+    scrolls.current.set(here.current, scroller()?.scrollTop ?? 0);
     here.current = pathname;
     restore.current = scroll;
     setMoved(true);
@@ -108,7 +110,7 @@ export function App({ start }: { start?: string }) {
     const strip = current?.closest('.tree');
     if (current && strip) strip.scrollLeft = current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2;
     if (!moved) return;
-    main.current?.scrollTo(0, restore.current);
+    scroller()?.scrollTo(0, restore.current);
     // Someone typing in the terminal keeps their place there.
     if (!document.activeElement?.closest('.terminal, .write')) {
       // The page takes focus for keyboard users; the frame waits until they use a key.
@@ -139,9 +141,9 @@ export function App({ start }: { start?: string }) {
   };
 
   const choices = (): Choice[] => [
-    ...rows(store.disk).filter((r) => r.href).map((r) => ({ label: r.label, hint: r.path, go: () => go(r.href!) })),
-    { label: 'Email Lakshay', hint: person.email, go: () => void (location.href = `mailto:${person.email}`) },
-    { label: 'Download resume', hint: 'PDF', go: () => Object.assign(document.createElement('a'), { href: person.resume, download: '' }).click() },
+    ...rows(store.disk).filter((r) => r.href).map((r) => ({ label: r.label, hint: r.path, words: r.id && mentions[r.id], go: () => go(r.href!) })),
+    { label: 'Email Lakshay', hint: person.email, words: 'contact hire message', go: () => void (location.href = `mailto:${person.email}`) },
+    { label: 'Download resume', hint: 'PDF', words: 'cv curriculum vitae', go: () => Object.assign(document.createElement('a'), { href: person.resume, download: '' }).click() },
     { label: 'LinkedIn', hint: 'opens in a new tab', go: () => void window.open(person.linkedin, '_blank', 'noopener') },
     { label: 'GitHub', hint: 'opens in a new tab', go: () => void window.open(person.github, '_blank', 'noopener') },
     { label: theme === 'dark' ? 'Light theme' : 'Dark theme', hint: 'change the colours', go: () => setTheme(theme === 'dark' ? 'light' : 'dark') },
@@ -169,7 +171,7 @@ export function App({ start }: { start?: string }) {
               {r.href ? (
                 <a href={r.href} aria-current={r.href === at ? 'page' : undefined} title={r.path}>
                   <span className="fname">{base(r.path)}</span>
-                  <span className="flabel">{r.label}</span>
+                  <span className="flabel">{r.short || r.label}</span>
                 </a>
               ) : (
                 <span className="folder">{base(r.path)}/</span>

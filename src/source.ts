@@ -1,4 +1,4 @@
-import { backoffice, education, experience, person, skills, type FileId } from './content';
+import { backoffice, education, experience, files, person, skills, type FileId } from './content';
 
 // What the Source view shows for each file. Text files are built from
 // content.ts, so the two views cannot disagree.
@@ -11,12 +11,9 @@ ${person.role} at ${person.employer}, ${person.location}.
 
 ${person.intro}
 
-## Contact
+## Pages
 
-- Resume: ${person.resume.slice(1)}
-- Email: ${person.email}
-- LinkedIn: ${person.linkedin}
-- GitHub: ${person.github}
+${files.filter((f) => f.about).map((f) => `- ${f.folder ? `${f.folder}/` : ''}${f.name}: ${f.about}`).join('\n')}
 `,
   routing: `"""Discounted Thompson Sampling for choosing a sponsor bank.
 

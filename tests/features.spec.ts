@@ -80,6 +80,12 @@ test('search opens pages and files with the keyboard', async ({ page, isMobile }
   await clean(page);
   await box.fill('zzz');
   await expect(page.getByText('Nothing matches')).toBeVisible();
+  await expect(page.getByRole('option')).toHaveCount(2); // Skills and the resume, as a way on
+  for (const [word, label] of [['django', 'Skills'], ['cognizant', 'Experience'], ['cv', 'Download resume']]) {
+    await box.fill(word);
+    await expect(page.getByRole('option').filter({ hasText: label })).toHaveCount(1);
+  }
+  await clean(page);
   await box.fill('note');
   await box.press('Enter');
   await expect(page).toHaveURL(/\/files\/note\.txt$/);
